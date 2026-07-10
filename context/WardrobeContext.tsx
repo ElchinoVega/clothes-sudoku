@@ -7,17 +7,23 @@ type Action =
   | { type: 'ADD'; wardrobe: Wardrobe }
   | { type: 'DELETE'; id: string }
   | { type: 'RENAME'; id: string; name: string }
-  | { type: 'SET_CELL'; wardrobeId: string; index: number; item: ClothingItem | null };
+  | { type: 'SET_CELL'; wardrobeId: string; index: number; item: ClothingItem | null }
+  | { type: 'SET_HINT'; wardrobeId: string; index: number; hint: string | null };
 
 interface State {
   wardrobes: Wardrobe[];
   loaded: boolean;
 }
 
+function migrateWardrobe(w: Wardrobe): Wardrobe {
+  if (!w.hints) return { ...w, hints: Array(16).fill(null) };
+  return w;
+}
+
 function reducer(state: State, action: Action): State {
   switch (action.type) {
     case 'LOAD':
-      return { wardrobes: action.wardrobes, loaded: true };
+      return { wardrobes: action.wardrobes.map(migrateWardrobe), loaded: true };
     case 'ADD':
       return { ...state, wardrobes: [...state.wardrobes, action.wardrobe] };
     case 'DELETE':
@@ -39,6 +45,16 @@ function reducer(state: State, action: Action): State {
           return { ...w, cells };
         }),
       };
+    case 'SET_HINT':
+      return {
+        ...state,
+        wardrobes: state.wardrobes.map(w => {
+          if (w.id !== action.wardrobeId) return w;
+          const hints = [...w.hints];
+          hints[action.index] = action.hint;
+          return { ...w, hints };
+        }),
+      };
   }
 }
 
@@ -47,10 +63,11 @@ const STORAGE_KEY = '@clothes_sudoku_v1';
 interface CtxType {
   wardrobes: Wardrobe[];
   loaded: boolean;
-  addWardrobe: (name: string) => Wardrobe;
+  addWardrobe: (name: string, initialHints?: (string | null)[]) => Wardrobe;
   deleteWardrobe: (id: string) => void;
   renameWardrobe: (id: string, name: string) => void;
   setCell: (wardrobeId: string, index: number, item: ClothingItem | null) => void;
+  setHint: (wardrobeId: string, index: number, hint: string | null) => void;
   getWardrobe: (id: string) => Wardrobe | undefined;
 }
 
@@ -72,11 +89,12 @@ export function WardrobeProvider({ children }: { children: React.ReactNode }) {
     }
   }, [state.wardrobes, state.loaded]);
 
-  function addWardrobe(name: string): Wardrobe {
+  function addWardrobe(name: string, initialHints?: (string | null)[]): Wardrobe {
     const w: Wardrobe = {
       id: Date.now().toString(),
       name,
       cells: Array(16).fill(null),
+      hints: initialHints ?? Array(16).fill(null),
       createdAt: Date.now(),
     };
     dispatch({ type: 'ADD', wardrobe: w });
@@ -91,6 +109,7 @@ export function WardrobeProvider({ children }: { children: React.ReactNode }) {
       deleteWardrobe: (id) => dispatch({ type: 'DELETE', id }),
       renameWardrobe: (id, name) => dispatch({ type: 'RENAME', id, name }),
       setCell: (wardrobeId, index, item) => dispatch({ type: 'SET_CELL', wardrobeId, index, item }),
+      setHint: (wardrobeId, index, hint) => dispatch({ type: 'SET_HINT', wardrobeId, index, hint }),
       getWardrobe: (id) => state.wardrobes.find(w => w.id === id),
     }}>
       {children}

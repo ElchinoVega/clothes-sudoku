@@ -8,6 +8,7 @@ export interface Wardrobe {
   id: string;
   name: string;
   cells: (ClothingItem | null)[];
+  hints: (string | null)[];
   createdAt: number;
 }
 

@@ -16,12 +16,13 @@ const CELL_SIZE = (width - GRID_PADDING * 2 - GAP * 3) / 4;
 
 interface Props {
   item: ClothingItem | null;
+  hint?: string | null;
   selected: boolean;
   onPress: () => void;
   onLongPress: () => void;
 }
 
-export default function ClothingCell({ item, selected, onPress, onLongPress }: Props) {
+export default function ClothingCell({ item, hint, selected, onPress, onLongPress }: Props) {
   return (
     <TouchableOpacity
       style={[styles.cell, selected && styles.selected]}
@@ -41,7 +42,14 @@ export default function ClothingCell({ item, selected, onPress, onLongPress }: P
         </>
       ) : (
         <View style={styles.emptyContent}>
-          <Text style={styles.plusIcon}>+</Text>
+          {hint ? (
+            <>
+              <Text style={styles.hintIcon}>+</Text>
+              <Text style={styles.hintText} numberOfLines={2}>{hint}</Text>
+            </>
+          ) : (
+            <Text style={styles.plusIcon}>+</Text>
+          )}
         </View>
       )}
     </TouchableOpacity>
@@ -79,11 +87,24 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 4,
+    gap: 4,
   },
   plusIcon: {
     fontSize: 28,
     color: '#555',
     fontWeight: '200',
+  },
+  hintIcon: {
+    fontSize: 16,
+    color: '#444',
+    fontWeight: '300',
+  },
+  hintText: {
+    fontSize: 9,
+    color: '#666',
+    textAlign: 'center',
+    lineHeight: 12,
   },
   labelBadge: {
     position: 'absolute',

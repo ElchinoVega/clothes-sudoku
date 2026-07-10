@@ -6,10 +6,10 @@ import {
   ScrollView,
   TouchableOpacity,
   Alert,
-  SafeAreaView,
   StatusBar,
   Platform,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import { File, Directory, Paths } from 'expo-file-system';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -33,12 +33,17 @@ async function saveImagePermanently(uri: string): Promise<string> {
   return dest.uri;
 }
 
+type ModalState =
+  | { kind: 'label'; index: number; item: ClothingItem }
+  | { kind: 'hint'; index: number; current: string }
+  | null;
+
 export default function WardrobeScreen({ navigation, route }: Props) {
   const { wardrobeId } = route.params;
-  const { getWardrobe, setCell } = useWardrobes();
+  const { getWardrobe, setCell, setHint } = useWardrobes();
   const wardrobe = getWardrobe(wardrobeId);
   const [selected, setSelected] = useState<Set<number>>(new Set());
-  const [labelModal, setLabelModal] = useState<{ index: number; item: ClothingItem } | null>(null);
+  const [modal, setModal] = useState<ModalState>(null);
 
   if (!wardrobe) {
     return (
@@ -110,13 +115,24 @@ export default function WardrobeScreen({ navigation, route }: Props) {
   function handleCellLongPress(index: number) {
     if (!wardrobe) return;
     const item = wardrobe.cells[index];
+
     if (!item) {
-      showSourcePicker(index);
+      // Celda vacía: ofrecer agregar foto o editar etiqueta placeholder
+      const currentHint = wardrobe.hints[index] ?? '';
+      Alert.alert('Celda vacía', '¿Qué deseas hacer?', [
+        { text: 'Agregar foto', onPress: () => showSourcePicker(index) },
+        {
+          text: 'Editar nombre de prenda',
+          onPress: () => setModal({ kind: 'hint', index, current: currentHint }),
+        },
+        { text: 'Cancelar', style: 'cancel' },
+      ]);
       return;
     }
+
     Alert.alert('Prenda', '¿Qué deseas hacer?', [
       { text: 'Cambiar foto', onPress: () => showSourcePicker(index) },
-      { text: 'Editar etiqueta', onPress: () => setLabelModal({ index, item }) },
+      { text: 'Editar etiqueta', onPress: () => setModal({ kind: 'label', index, item }) },
       {
         text: 'Eliminar',
         style: 'destructive',
@@ -128,11 +144,7 @@ export default function WardrobeScreen({ navigation, route }: Props) {
               style: 'destructive',
               onPress: () => {
                 setCell(wardrobeId, index, null);
-                setSelected(prev => {
-                  const n = new Set(prev);
-                  n.delete(index);
-                  return n;
-                });
+                setSelected(prev => { const n = new Set(prev); n.delete(index); return n; });
               },
             },
           ]),
@@ -141,16 +153,28 @@ export default function WardrobeScreen({ navigation, route }: Props) {
     ]);
   }
 
-  function saveLabel(label: string) {
-    if (!labelModal) return;
-    setCell(wardrobeId, labelModal.index, {
-      ...labelModal.item,
-      label: label.trim() || undefined,
-    });
-    setLabelModal(null);
+  function handleModalConfirm(value: string) {
+    if (!modal) return;
+    if (modal.kind === 'label') {
+      setCell(wardrobeId, modal.index, {
+        ...modal.item,
+        label: value.trim() || undefined,
+      });
+    } else {
+      setHint(wardrobeId, modal.index, value.trim() || null);
+    }
+    setModal(null);
   }
 
   const filledCount = wardrobe.cells.filter(Boolean).length;
+
+  const modalTitle = modal?.kind === 'label' ? 'Etiqueta de la prenda' : 'Nombre de la celda';
+  const modalPlaceholder = modal?.kind === 'label'
+    ? 'Ej: Camisa blanca Oxford'
+    : 'Ej: Polo, Jeans, Zapatillas...';
+  const modalInitial = modal?.kind === 'label'
+    ? (modal.item.label ?? '')
+    : (modal?.current ?? '');
 
   return (
     <SafeAreaView style={styles.container}>
@@ -177,6 +201,7 @@ export default function WardrobeScreen({ navigation, route }: Props) {
             <ClothingCell
               key={i}
               item={item}
+              hint={wardrobe.hints[i]}
               selected={selected.has(i)}
               onPress={() => handleCellPress(i)}
               onLongPress={() => handleCellLongPress(i)}
@@ -184,7 +209,7 @@ export default function WardrobeScreen({ navigation, route }: Props) {
           ))}
         </View>
 
-        <Text style={styles.hint}>
+        <Text style={styles.hintText}>
           Toca para seleccionar outfit • Mantén presionado para editar
         </Text>
       </ScrollView>
@@ -205,12 +230,12 @@ export default function WardrobeScreen({ navigation, route }: Props) {
       )}
 
       <TextInputModal
-        visible={!!labelModal}
-        title="Etiqueta de la prenda"
-        placeholder="Ej: Camisa blanca Oxford"
-        initialValue={labelModal?.item.label ?? ''}
-        onConfirm={saveLabel}
-        onCancel={() => setLabelModal(null)}
+        visible={!!modal}
+        title={modalTitle}
+        placeholder={modalPlaceholder}
+        initialValue={modalInitial}
+        onConfirm={handleModalConfirm}
+        onCancel={() => setModal(null)}
       />
     </SafeAreaView>
   );
@@ -273,7 +298,7 @@ const styles = StyleSheet.create({
     gap: 4,
     marginTop: 8,
   },
-  hint: {
+  hintText: {
     color: '#444',
     fontSize: 12,
     textAlign: 'center',
