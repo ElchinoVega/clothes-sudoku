@@ -17,6 +17,7 @@ import { RouteProp } from '@react-navigation/native';
 import { useWardrobes } from '../context/WardrobeContext';
 import ClothingCell from '../components/ClothingCell';
 import TextInputModal from '../components/TextInputModal';
+import OutfitViewer from '../components/OutfitViewer';
 import { RootStackParamList, ClothingItem } from '../types';
 
 type Props = {
@@ -44,6 +45,7 @@ export default function WardrobeScreen({ navigation, route }: Props) {
   const wardrobe = getWardrobe(wardrobeId);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [modal, setModal] = useState<ModalState>(null);
+  const [showOutfit, setShowOutfit] = useState(false);
 
   if (!wardrobe) {
     return (
@@ -217,17 +219,34 @@ export default function WardrobeScreen({ navigation, route }: Props) {
       {selected.size > 0 && (
         <View style={styles.outfitBar}>
           <View>
-            <Text style={styles.outfitTitle}>Outfit del día</Text>
-            <Text style={styles.outfitCount}>{selected.size} prendas seleccionadas</Text>
+            <Text style={styles.outfitTitle}>Outfit seleccionado</Text>
+            <Text style={styles.outfitCount}>{selected.size} prendas</Text>
           </View>
-          <TouchableOpacity
-            style={styles.clearOutfitBtn}
-            onPress={() => setSelected(new Set())}
-          >
-            <Text style={styles.clearOutfitText}>✕ Limpiar</Text>
-          </TouchableOpacity>
+          <View style={styles.outfitActions}>
+            <TouchableOpacity
+              style={styles.btnSeeOutfit}
+              onPress={() => setShowOutfit(true)}
+            >
+              <Text style={styles.btnSeeOutfitText}>Ver outfit</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.clearOutfitBtn}
+              onPress={() => setSelected(new Set())}
+            >
+              <Text style={styles.clearOutfitText}>✕</Text>
+            </TouchableOpacity>
+          </View>
         </View>
       )}
+
+      <OutfitViewer
+        visible={showOutfit}
+        wardrobeName={wardrobe.name}
+        items={[...selected]
+          .map(i => ({ item: wardrobe.cells[i]!, hint: wardrobe.hints[i] ?? null }))
+          .filter(({ item }) => !!item)}
+        onClose={() => setShowOutfit(false)}
+      />
 
       <TextInputModal
         visible={!!modal}
@@ -313,9 +332,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#1a1a1a',
     borderTopWidth: 1,
     borderTopColor: '#2a2a2a',
-    paddingVertical: 16,
+    paddingVertical: 14,
     paddingHorizontal: 20,
-    paddingBottom: Platform.OS === 'ios' ? 32 : 16,
+    paddingBottom: Platform.OS === 'ios' ? 32 : 14,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -330,11 +349,29 @@ const styles = StyleSheet.create({
     fontSize: 13,
     marginTop: 2,
   },
-  clearOutfitBtn: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
+  outfitActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  btnSeeOutfit: {
+    paddingHorizontal: 18,
+    paddingVertical: 10,
     borderRadius: 20,
+    backgroundColor: '#D4AF37',
+  },
+  btnSeeOutfitText: {
+    color: '#000',
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  clearOutfitBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     backgroundColor: '#2a2a2a',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   clearOutfitText: {
     color: '#888',

@@ -68,10 +68,10 @@ const previewStyles = StyleSheet.create({
     padding: 2,
   },
   hintText: {
-    fontSize: 6,
+    fontSize: 8,
     color: '#666',
     textAlign: 'center',
-    lineHeight: 8,
+    lineHeight: 10,
   },
 });
 
@@ -86,8 +86,10 @@ export default function HomeScreen({ navigation }: Props) {
   function handleNameConfirm(name: string) {
     const trimmed = name.trim();
     if (!trimmed) return;
-    setPendingName(trimmed);
-    setStep('template');
+    const w = addWardrobe(trimmed, TEMPLATES[1].hints);
+    setStep('idle');
+    setPendingName('');
+    navigation.navigate('Wardrobe', { wardrobeId: w.id });
   }
 
   function handleTemplateSelect(templateIndex: number | null) {

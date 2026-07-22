@@ -26,6 +26,27 @@ export const TEMPLATES: WardrobeTemplate[] = [
     ],
   },
   {
+    name: 'Combinado casual',
+    hints: [
+      'Polo negro',
+      'Jean',
+      'Zapatilla negra',
+      'Polera o casaca azul',
+      'Chaqueta negra',
+      'Zapatilla blanca',
+      'Pantalón plomo',
+      'Camisa blanca manga larga',
+      'Pantalón beige',
+      'Polo blanco',
+      'Camisa manga larga ploma',
+      'Zapatilla negra',
+      'Zapato negro',
+      'Camisa manga larga negra',
+      'Polo negro',
+      'Pantalón negro o jean negro',
+    ],
+  },
+  {
     name: 'Básico neutro',
     hints: [
       'Top 1',

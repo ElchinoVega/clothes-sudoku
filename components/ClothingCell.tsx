@@ -43,10 +43,7 @@ export default function ClothingCell({ item, hint, selected, onPress, onLongPres
       ) : (
         <View style={styles.emptyContent}>
           {hint ? (
-            <>
-              <Text style={styles.hintIcon}>+</Text>
-              <Text style={styles.hintText} numberOfLines={2}>{hint}</Text>
-            </>
+            <Text style={styles.hintText} numberOfLines={3}>{hint}</Text>
           ) : (
             <Text style={styles.plusIcon}>+</Text>
           )}
@@ -87,24 +84,19 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 4,
-    gap: 4,
+    paddingHorizontal: 6,
   },
   plusIcon: {
-    fontSize: 28,
+    fontSize: 32,
     color: '#555',
     fontWeight: '200',
   },
-  hintIcon: {
-    fontSize: 16,
-    color: '#444',
-    fontWeight: '300',
-  },
   hintText: {
-    fontSize: 9,
-    color: '#666',
+    fontSize: 14,
+    color: '#999',
     textAlign: 'center',
-    lineHeight: 12,
+    lineHeight: 18,
+    fontWeight: '500',
   },
   labelBadge: {
     position: 'absolute',
@@ -118,7 +110,7 @@ const styles = StyleSheet.create({
   },
   labelText: {
     color: '#fff',
-    fontSize: 9,
+    fontSize: 11,
     textAlign: 'center',
   },
 });

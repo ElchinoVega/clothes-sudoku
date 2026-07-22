@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a1a2e"/>
+      <stop offset="100%" style="stop-color:#16213e"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Fondo -->
+  <rect width="512" height="512" rx="100" fill="url(#bg)"/>
+
+  <!-- Cuadricula Sudoku 4x4 -->
+  <g transform="translate(146, 136)">
+    <!-- Líneas verticales gruesas -->
+    <line x1="110" y1="0" x2="110" y2="240" stroke="#D4AF37" stroke-width="3"/>
+    <line x1="0" y1="110" x2="240" y2="110" stroke="#D4AF37" stroke-width="3"/>
+
+    <!-- Líneas finas -->
+    <line x1="55" y1="0" x2="55" y2="240" stroke="#D4AF37" stroke-width="1.5" opacity="0.5"/>
+    <line x1="0" y1="55" x2="240" y2="55" stroke="#D4AF37" stroke-width="1.5" opacity="0.5"/>
+    <line x1="165" y1="0" x2="165" y2="240" stroke="#D4AF37" stroke-width="1.5" opacity="0.5"/>
+    <line x1="0" y1="165" x2="240" y2="165" stroke="#D4AF37" stroke-width="1.5" opacity="0.5"/>
+
+    <!-- Borde exterior -->
+    <rect x="0" y="0" width="240" height="240" rx="16" fill="none" stroke="#D4AF37" stroke-width="3"/>
+
+    <!-- Camiseta celda vacía (centro) -->
+    <g transform="translate(115, 0)" opacity="0.35">
+      <!-- Celda resaltada -->
+      <rect x="0" y="0" width="55" height="55" rx="4" fill="#D4AF37" opacity="0.15"/>
+    </g>
+
+    <!-- Zapato en otra celda -->
+    <g transform="translate(115, 175)" opacity="0.3">
+      <rect x="0" y="0" width="55" height="55" rx="4" fill="#D4AF37" opacity="0.1"/>
+    </g>
+
+    <!-- Pantalón en celda -->
+    <g transform="translate(175, 115)" opacity="0.3">
+      <rect x="0" y="0" width="55" height="55" rx="4" fill="#D4AF37" opacity="0.1"/>
+    </g>
+  </g>
+
+  <!-- Icono de camiseta centrado y grande -->
+  <g transform="translate(256, 240)">
+    <g transform="translate(-30, -38)" fill="none" stroke="#D4AF37" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Cuello -->
+      <path d="M10,8 C10,2 20,0 30,0 C40,0 50,2 50,8"/>
+      <!-- Mangas -->
+      <line x1="10" y1="8" x2="0" y2="22"/>
+      <line x1="50" y1="8" x2="60" y2="22"/>
+      <!-- Cuerpo -->
+      <line x1="0" y1="22" x2="6" y2="58"/>
+      <line x1="60" y1="22" x2="54" y2="58"/>
+      <line x1="6" y1="58" x2="54" y2="58" stroke-dasharray="4,4" opacity="0.5"/>
+      <!-- Dobladillo -->
+      <path d="M8,58 L30,52 L52,58" stroke-width="3"/>
+    </g>
+  </g>
+
+  <!-- Texto -->
+  <text x="256" y="420" text-anchor="middle" fill="#D4AF37" font-family="Arial, sans-serif" font-size="42" font-weight="bold" letter-spacing="4">
+    CLOTHES
+  </text>
+  <text x="256" y="458" text-anchor="middle" fill="#D4AF37" font-family="Arial, sans-serif" font-size="28" font-weight="300" letter-spacing="10" opacity="0.7">
+    SUDOKU
+  </text>
+</svg>
